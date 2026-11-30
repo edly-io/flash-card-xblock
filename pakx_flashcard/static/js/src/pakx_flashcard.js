@@ -106,18 +106,6 @@ function PakXFlashcardXBlock(runtime, element, params) {
 
         showLead(0);
 
-        // Single-card revisit restore: show the back face without animation.
-        if ($cards.length === 1 && params.completed) {
-            var $cardEl = $cards.first().find(_PakXFlashcardXBlock.SELECTOR.CARD);
-            $cardEl[0].style.transition = 'none';
-            setCardFace($cards.first(), true);
-            requestAnimationFrame(function() {
-                requestAnimationFrame(function() {
-                    $cardEl[0].style.transition = '';
-                });
-            });
-        }
-
         // ── Multi-card navigation ─────────────────────────────────────────────
         // Shows one card at a time, with prev/next buttons and dot indicators.
         // Next is locked until the current card is flipped. plugin.completed
@@ -172,22 +160,10 @@ function PakXFlashcardXBlock(runtime, element, params) {
                 });
             };
 
-            // If previously completed, restore all cards to their flipped state.
-            // Transition is disabled during restore so no flip animation runs on load.
+            // If previously completed, count every card as seen so Next is unlocked.
+            // Cards still start on their front face.
             if (params.completed) {
-                $cards.each(function(i) {
-                    flipped.add(i);
-                    $(this).find(_PakXFlashcardXBlock.SELECTOR.CARD)[0].style.transition = 'none';
-                    setCardFace($(this), true);
-                });
-                // Re-enable transitions after two frames so they work for future flips
-                requestAnimationFrame(function() {
-                    requestAnimationFrame(function() {
-                        $cards.each(function() {
-                            $(this).find(_PakXFlashcardXBlock.SELECTOR.CARD)[0].style.transition = '';
-                        });
-                    });
-                });
+                $cards.each(function(i) { flipped.add(i); });
             }
 
             // Lock or unlock the next button for the given card index.
@@ -245,9 +221,8 @@ function PakXFlashcardXBlock(runtime, element, params) {
                 showCard(nextIndex);
                 // Start directional enter animation on the incoming card.
                 $next.addClass(enterCls);
-                // Focus the visible face: a card restored as completed still shows its back.
-                var $face = $next.find($next.find(_PakXFlashcardXBlock.SELECTOR.CARD).hasClass('flipped')
-                    ? _PakXFlashcardXBlock.SELECTOR.BACK : _PakXFlashcardXBlock.SELECTOR.FRONT);
+                // Every card is entered on its front face.
+                var $face = setCardFace($next, false);
                 // Suppress the focus ring on pointer/app-tap navigation;
                 // keep it for keyboard (event.detail === 0) per WCAG 2.4.7.
                 if (suppressPointerFocusRing && (!event || event.detail > 0)) {
