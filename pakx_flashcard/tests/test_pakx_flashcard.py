@@ -116,3 +116,14 @@ class TestStudentView:
         text = fragment.json_init_args['text']
         assert 'card_label' in text
         assert 'of_label' in text
+
+
+# ── optional title (UBER-478) ──────────────────────────────────────────────────
+
+class TestOptionalTitle:
+    def test_empty_title_saves(self):
+        """An empty title must save instead of being rejected."""
+        block = _make_block()
+        resp = _post(block, 'studio_submit', {'title': '  ', 'description': 'x', 'cards': []})
+        assert resp.json == {'result': 'success'}
+        assert block.display_name == ''
