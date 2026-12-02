@@ -120,15 +120,10 @@ class PakXFlashcardXBlock(XBlock):
 
     @XBlock.json_handler
     def studio_submit(self, data, suffix=''):  # pylint: disable=unused-argument
-        if not data.get('title'):
-            return {
-                'success': False,
-                'errors': _("Title can't be empty.")
-            }
         description = data.get('description', self.description) or ''
         if not isinstance(description, str):
             raise JsonHandlerError(400, _('The description must be text.'))
-        self.display_name = data.get('title')
+        self.display_name = (data.get('title') or '').strip()
         self.show_title = bool(data.get('show_title', True))
         self.description = description.strip()
         self.cards = data.get('cards')
